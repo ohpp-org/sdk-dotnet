@@ -373,7 +373,7 @@ public sealed class OhppResolverEndpointsTests : IAsyncDisposable
 
     private static string FindIntegrateRequesterGuide()
     {
-        var relative = Path.Combine("docs", "06-getting-started", "02-integrate-requester.md");
+        var relative = Path.Combine("tests", "fixtures", "requester-guide.md.txt");
         foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
         {
             var directory = new DirectoryInfo(start);

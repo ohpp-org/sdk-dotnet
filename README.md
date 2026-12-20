@@ -1,6 +1,6 @@
 # OHPP .NET SDKs
 
-Use these .NET 8 projects from the checkout. Start with the [Requester guide](../../docs/06-getting-started/02-integrate-requester.md) for the complete exchange.
+Use these .NET 8 projects from the checkout. Start with the [Requester guide](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/02-integrate-requester.md) for the complete exchange.
 
 | Project | Purpose |
 | --- | --- |
@@ -11,9 +11,42 @@ Use these .NET 8 projects from the checkout. Start with the [Requester guide](..
 
 For a direct response that requires device proof, use `VerifyDirectDeviceAttestationAsync` with the expected request ID. For a request-bound direct-only policy without a device requirement, use `VerifyDirectAttestationAsync` with the expected request ID: it accepts a verified signed `direct` result, rejects automated, delegated, mismatched or blank-ID results, and still verifies any supplied device proof. Keep the original request and policy alongside the result.
 
-[Upgrade readers before writers](../../docs/04-specification/01-message-schemas.md#upgrade-automated-results). Keep the compatible reader on rollback once new results exist. Older .NET readers cannot parse `auto-approved`.
+[Upgrade readers before writers](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/04-specification/01-message-schemas.md#upgrade-automated-results). Keep the compatible reader on rollback once new results exist. Older .NET readers cannot parse `auto-approved`.
 
 New automated results use `ResolutionMethod.AutoApproved` (`auto-approved`). Historical `autoApproved` results now read as `ResolutionMethod.LegacyAutoApproved` to preserve their signed spelling. Treat both as automated. For a direct-only action, require `ResolutionMethod.Direct` and the necessary evidence.
+
+## Build and install locally
+
+Use the .NET 8 SDK selected by [global.json](global.json), Make, unzip and shasum.
+Run `make verify` from the repository root. The first restore needs NuGet
+access or cached dependencies. Tests run without a live Resolver.
+The check builds in Release, runs the solution tests, packs four libraries
+under `artifacts/packages` and builds a temporary consumer. Nothing is published.
+
+For development, add a project reference from this checkout. Replace the
+application path with your own and choose OHPP.Sdk.Server for a Resolver.
+
+```sh
+dotnet add /path/to/App.csproj reference src/OHPP.Sdk/OHPP.Sdk.csproj
+```
+
+## Contributors
+
+Use synthetic examples, omit credentials and [report vulnerabilities privately](https://github.com/ohpp-org/.github/blob/main/SECURITY.md).
+
+Keep application policy in the requester. Add a focused regression test
+to the matching project under `tests/` and run `make verify` before opening
+a pull request. Follow the [public contribution guide](https://github.com/ohpp-org/.github/blob/main/CONTRIBUTING.md).
+
+The three files listed in [fixtures.sha256](fixtures.sha256) are test inputs
+copied byte for byte from [protocol revision 99c04b9](https://github.com/itsrobbie/open-human-participation-protocol/tree/99c04b928c0cf902843085ac4b69a419b4788241).
+The JSON files keep their upstream paths. Save the [Requester guide](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/02-integrate-requester.md)
+from `docs/06-getting-started/02-integrate-requester.md` as
+`tests/fixtures/requester-guide.md.txt` for the server tests.
+To sync, export each upstream path from a reviewed protocol commit with
+`git show REV:PATH`, update the revision links and regenerate the manifest
+with `shasum -a 256` over the local paths. Review the changes and run
+`make verify` to check the hashes and compatibility.
 
 ## OHPP.Sdk (Requester)
 
@@ -33,7 +66,7 @@ builder.Services.AddOhppRequester(options =>
 });
 ```
 
-Provide an `IRegistrationStore` and map the callback route to `CallbackHandler`. See the [Insurance service wiring](../../demo/mock-apps/dotnet/insurance-claims/src/InsuranceClaims.Presentation/Program.cs) and the [registration checks your application owns](../../docs/06-getting-started/02-integrate-requester.md#step-3-accept-registration-callbacks).
+Provide an `IRegistrationStore` and map the callback route to `CallbackHandler`. See the [Insurance service wiring](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/demo/mock-apps/dotnet/insurance-claims/src/InsuranceClaims.Presentation/Program.cs) and the [registration checks your application owns](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/02-integrate-requester.md#step-3-accept-registration-callbacks).
 
 ### Usage
 
@@ -66,7 +99,7 @@ var decision = envelope.InnerAttestation.Decision;
 
 If pending, schedule another status read for the same ID up to expiry. Send the request only once. Before acting, check the signed choice against the original options, the expiry and your own policy.
 
-`GetStatusAsync` retrieves the envelope. For policies that permit all supported methods, call `VerifyRequestAttestationAsync(envelope, request.Id, resolverUrl)` before reading the signed answer. For direct responses use `VerifyDirectAttestationAsync` or the device check above. Check the signed version against the submitted version. [Compare the results across SDKs](../../docs/04-specification/06-conformance.md).
+`GetStatusAsync` retrieves the envelope. For policies that permit all supported methods, call `VerifyRequestAttestationAsync(envelope, request.Id, resolverUrl)` before reading the signed answer. For direct responses use `VerifyDirectAttestationAsync` or the device check above. Check the signed version against the submitted version. [Compare the results across SDKs](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/04-specification/06-conformance.md).
 
 ### Local evidence API (in-process only)
 
@@ -193,7 +226,13 @@ Used by both SDKs. Contains:
 Run the SDK unit tests through the repository Makefile:
 
 ```bash
-make test-unit-sdk
+make test
 ```
 
 That gate builds and runs the Protocol, Sdk, and Sdk.Server unit test projects. Counts change as tests are added, so this README does not pin a fixed total.
+
+## Local release checks
+
+Run `make verify` to test all four `0.0.0-local` packages. To rebuild the packages alone, run `make pack`. Use `artifacts/packages` as a local NuGet source alongside your normal dependency sources. Record the source revision and package checksums. These builds are for local use only. Registry publication requires separate owner approval.
+
+The SDK is licensed under [Apache-2.0](LICENSE).
