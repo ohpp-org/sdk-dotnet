@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - /src/OHPP.Protocol.StrictCrypto
+      - /src/OHPP.Sdk
+      - /src/OHPP.Sdk.Server
+      - /tests/OHPP.Protocol.Tests.Unit
+      - /tests/OHPP.Sdk.Server.Tests.Unit
+      - /tests/OHPP.Sdk.Tests.Unit
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+    cooldown:
+      default-days: 7
+    allow:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-patch"]
