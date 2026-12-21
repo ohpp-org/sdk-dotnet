@@ -1,6 +1,6 @@
 # OHPP .NET SDKs
 
-Use these .NET 8 projects from the checkout. Start with the [Requester guide](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/02-integrate-requester.md) for the complete exchange.
+Use these .NET 8 projects from the checkout. Start with the [Requester guide](https://github.com/ohpp-org/protocol/blob/main/docs/06-getting-started/02-integrate-requester.md) for the complete exchange.
 
 | Project | Purpose |
 | --- | --- |
@@ -11,7 +11,7 @@ Use these .NET 8 projects from the checkout. Start with the [Requester guide](ht
 
 For a direct response that requires device proof, use `VerifyDirectDeviceAttestationAsync` with the expected request ID. For a request-bound direct-only policy without a device requirement, use `VerifyDirectAttestationAsync` with the expected request ID: it accepts a verified signed `direct` result, rejects automated, delegated, mismatched or blank-ID results, and still verifies any supplied device proof. Keep the original request and policy alongside the result.
 
-[Upgrade readers before writers](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/04-specification/01-message-schemas.md#upgrade-automated-results). Keep the compatible reader on rollback once new results exist. Older .NET readers cannot parse `auto-approved`.
+[Upgrade readers before writers](https://github.com/ohpp-org/protocol/blob/main/docs/04-specification/01-message-schemas.md#upgrade-automated-results). Keep the compatible reader on rollback once new results exist. Older .NET readers cannot parse `auto-approved`.
 
 New automated results use `ResolutionMethod.AutoApproved` (`auto-approved`). Historical `autoApproved` results now read as `ResolutionMethod.LegacyAutoApproved` to preserve their signed spelling. Treat both as automated. For a direct-only action, require `ResolutionMethod.Direct` and the necessary evidence.
 
@@ -39,8 +39,8 @@ to the matching project under `tests/` and run `make verify` before opening
 a pull request. Follow the [public contribution guide](https://github.com/ohpp-org/.github/blob/main/CONTRIBUTING.md).
 
 The three files listed in [fixtures.sha256](fixtures.sha256) are test inputs
-copied byte for byte from [protocol revision 99c04b9](https://github.com/itsrobbie/open-human-participation-protocol/tree/99c04b928c0cf902843085ac4b69a419b4788241).
-The JSON files keep their upstream paths. Save the [Requester guide](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/02-integrate-requester.md)
+copied byte for byte from [protocol revision 99c04b9](https://github.com/ohpp-org/protocol/tree/99c04b928c0cf902843085ac4b69a419b4788241).
+The JSON files keep their upstream paths. Save the [Requester guide](https://github.com/ohpp-org/protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/02-integrate-requester.md)
 from `docs/06-getting-started/02-integrate-requester.md` as
 `tests/fixtures/requester-guide.md.txt` for the server tests.
 To sync, export each upstream path from a reviewed protocol commit with
@@ -66,7 +66,7 @@ builder.Services.AddOhppRequester(options =>
 });
 ```
 
-Provide an `IRegistrationStore` and map the callback route to `CallbackHandler`. See the [Insurance service wiring](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/demo/mock-apps/dotnet/insurance-claims/src/InsuranceClaims.Presentation/Program.cs) and the [registration checks your application owns](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/06-getting-started/02-integrate-requester.md#step-3-accept-registration-callbacks).
+Provide an `IRegistrationStore` and map the callback route to `CallbackHandler`. See the [Insurance service wiring](https://github.com/ohpp-org/world/blob/main/demo/mock-apps/dotnet/insurance-claims/src/InsuranceClaims.Presentation/Program.cs) and the [registration checks your application owns](https://github.com/ohpp-org/protocol/blob/main/docs/06-getting-started/02-integrate-requester.md#step-3-accept-registration-callbacks).
 
 ### Usage
 
@@ -99,7 +99,7 @@ var decision = envelope.InnerAttestation.Decision;
 
 If pending, schedule another status read for the same ID up to expiry. Send the request only once. Before acting, check the signed choice against the original options, the expiry and your own policy.
 
-`GetStatusAsync` retrieves the envelope. For policies that permit all supported methods, call `VerifyRequestAttestationAsync(envelope, request.Id, resolverUrl)` before reading the signed answer. For direct responses use `VerifyDirectAttestationAsync` or the device check above. Check the signed version against the submitted version. [Compare the results across SDKs](https://github.com/itsrobbie/open-human-participation-protocol/blob/99c04b928c0cf902843085ac4b69a419b4788241/docs/04-specification/06-conformance.md).
+`GetStatusAsync` retrieves the envelope. For policies that permit all supported methods, call `VerifyRequestAttestationAsync(envelope, request.Id, resolverUrl)` before reading the signed answer. For direct responses use `VerifyDirectAttestationAsync` or the device check above. Check the signed version against the submitted version. [Compare the results across SDKs](https://github.com/ohpp-org/protocol/blob/main/docs/04-specification/06-conformance.md).
 
 ### Local evidence API (in-process only)
 
